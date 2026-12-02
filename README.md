@@ -1,5 +1,15 @@
 # A. B. Electrical & Maintenance — Website
 
+[![CI](https://github.com/adrianeyre/ab-electrical/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/adrianeyre/ab-electrical/actions/workflows/ci.yml?query=branch%3Amain)
+[![Coverage](https://codecov.io/gh/adrianeyre/ab-electrical/graph/badge.svg?branch=main)](https://codecov.io/gh/adrianeyre/ab-electrical)
+[![Release](https://github.com/adrianeyre/ab-electrical/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/adrianeyre/ab-electrical/actions/workflows/release.yml)
+[![Pages](https://github.com/adrianeyre/ab-electrical/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/adrianeyre/ab-electrical/actions/workflows/pages.yml)
+[![Latest release](https://img.shields.io/github/v/release/adrianeyre/ab-electrical?sort=semver)](https://github.com/adrianeyre/ab-electrical/releases/latest)
+[![Node](https://img.shields.io/badge/node-%3E%3D26-339933?logo=node.js&logoColor=white)](package.json)
+[![pnpm](https://img.shields.io/badge/pnpm-%3E%3D12-F69220?logo=pnpm&logoColor=white)](package.json)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
+[![semantic-release](https://img.shields.io/badge/semantic--release-conventionalcommits-e10079?logo=semantic-release)](https://github.com/semantic-release/semantic-release)
+
 A professional, single-page marketing website for **A. B. Electrical & Maintenance**, a reliable, local,  NAPIT-registered and TrustMark-approved electrician serving Nottinghamshire, Derbyshire and
 the wider East Midlands for over 25 years.
 
@@ -13,7 +23,8 @@ live. The choice is saved to `localStorage` and applied before first paint (no f
   back-to-top button. All motion respects `prefers-reduced-motion`, and can also be switched off
   from the in-page **Accessibility** panel.
 - **Accessible — built to WCAG 2.2 Level AA** (see [Accessibility](#accessibility) below).
-- **No build step / no dependencies** — plain HTML, CSS and vanilla JS. Fonts from Google Fonts.
+- **No build step / no runtime dependencies** — plain HTML, CSS and vanilla JS. Fonts from Google
+  Fonts. The dev dependencies are only for linting, tests and releases.
 - The contact form composes a pre-filled email to `abelectrical29@hotmail.com` (no backend required).
 
 ## Structure
@@ -34,6 +45,11 @@ assets/
   icon-192/512.png        # PWA icons ("any")
   icon-maskable-512.png   # PWA maskable icon (safe-zone padded)
   images/             # image assets
+scripts/              # build (dist/ for Pages) and a static server for previews and e2e
+test/                 # Vitest unit tests: the page script in jsdom, the build, the release scripts
+e2e/                  # Playwright end-to-end and axe-core accessibility tests
+release/              # semantic-release plan + publish scripts, used by release.yml
+.github/workflows/    # ci.yml, release.yml, pages.yml
 ```
 
 ## Privacy & cookies
@@ -75,23 +91,42 @@ Key points:
 
 ### Checking it
 
-Structural rules (roles, names, labels, heading order, ARIA references) can be audited headlessly
-with [axe-core](https://github.com/dequelabs/axe-core) over jsdom. Contrast ratios and target sizes
-need real layout, so check those in a browser with axe DevTools or Lighthouse.
+`pnpm e2e` runs [axe-core](https://github.com/dequelabs/axe-core) in Chromium against the page and
+every dialog, in the light and dark themes, at desktop and phone widths, for the WCAG 2.0, 2.1
+and 2.2 A/AA rules. Because it runs in a real browser, contrast is measured against the real
+layout. CI runs it on every pull request.
 
 ## Run locally
 
-It's a static site — just open `index.html`, or serve it:
+It's a static site — just open `index.html`, or serve it. To work on it you need Node **26** or
+later and pnpm **12** or later.
 
 ```bash
-python3 -m http.server 8000
-# then visit http://localhost:8000
+pnpm install
+pnpm build      # copies the site's files into dist/
+pnpm serve      # serves dist/ at http://localhost:4173
 ```
 
-## Deploy
+| Command          | What it does                                                      |
+| ---------------- | ----------------------------------------------------------------- |
+| `pnpm lint`      | ESLint, Prettier, Stylelint and html-validate                     |
+| `pnpm typecheck` | TypeScript 7 over the tooling and tests                           |
+| `pnpm test`      | Vitest unit tests (add `--coverage` for an lcov report)           |
+| `pnpm e2e`       | Builds the site, then Playwright end-to-end and accessibility tests |
+| `pnpm format`    | Fixes formatting and anything the linters can fix                 |
 
-Works as-is on any static host. For **GitHub Pages**: push to `main`, then in
-*Settings → Pages* set the source to `main` / root.
+## CI, releases and deploys
+
+- **CI** (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`. Lint,
+  typecheck, unit tests (with coverage, sent to Codecov) and four end-to-end jobs (desktop and
+  phone, accessibility and behaviour) all run side by side. **CI passed** is the single check
+  to require.
+- **Release** (`.github/workflows/release.yml`) runs on every push to `main`: semantic-release
+  reads the [Conventional Commits](https://www.conventionalcommits.org) since the last tag, and a
+  `feat:` or `fix:` commit bumps the version, updates `CHANGELOG.md` and publishes a GitHub release.
+- **Pages** (`.github/workflows/pages.yml`) builds `dist/` and deploys it to GitHub Pages at the
+  custom domain in `CNAME` on every push to `main`. *Settings → Pages → Source* must be set to
+  **GitHub Actions**.
 
 ## Design system
 

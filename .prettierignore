@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+CHANGELOG.md
+
+# Markdown is hand-wrapped prose; the page's markup is checked by
+# html-validate rather than rewritten by a formatter, so its inline
+# whitespace (which renders) is never changed.
+*.md
+*.html
+
+# The site's stylesheet and script are hand-formatted (compact one-line
+# rules); stylelint and ESLint check them instead.
+assets/
